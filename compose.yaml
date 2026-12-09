@@ -1,0 +1,18 @@
+services:
+  pocket-share:
+    build: .
+    restart: unless-stopped
+    volumes:
+      - uploads:/data
+    networks:
+      - edge
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+volumes:
+  uploads:
+networks:
+  edge:
+    external: true
+    name: nextcloud_edge

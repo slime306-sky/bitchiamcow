@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block navigation %}<a class="mobile-chat" href="#chat">Chat</a>{% endblock %}
+{% block body %}
+<div class="workspace">
+<div class="share-content" id="share-area">
+<h1>Share between devices<span>.</span></h1>
+<p class="intro">Drop a file or leave a note. Open this link on another device to pick it up.</p>
+<section class="composer" aria-label="Add to the share">
+  <details open id="files"><summary>File</summary>
+    <form method="post" enctype="multipart/form-data" action="{{ url_for('share.add') }}">
+      <label class="drop" id="drop"><span class="upload-icon" aria-hidden="true">↑</span>
+        <strong id="file-name">Choose a file <span>or drop it here</span></strong>
+        <small>To share a copied photo, paste it here.</small>
+        <small>Any file type · Up to 128 MiB</small>
+        <input type="file" name="file" required aria-label="Choose a file">
+      </label>
+      <p id="paste-status" role="status"></p>
+      <button class="primary">Share file <span aria-hidden="true">↑</span></button>
+    </form>
+  </details>
+  <details id="notes"><summary>Text</summary>
+    <form method="post" action="{{ url_for('share.add') }}">
+      <textarea name="note" required placeholder="Paste a link or write a note…" aria-label="Text to share"></textarea>
+      <button class="primary">Share text <span aria-hidden="true">↑</span></button>
+    </form>
+  </details>
+</section>
+</div>
+<section class="items-content" aria-labelledby="items-title">
+<div class="section-title"><h2 id="items-title">Shared items</h2><a class="subtle" href="{{ url_for('share.index') }}">↻ Refresh</a></div>
+<span class="sr" role="status" id="status"></span>
+<div id="shared-items" data-url="{{ url_for('share.index', items=1, before=request.args.get('before', type=int)) }}" data-version="{{ version }}">
+  {% include "items.html" %}
+</div>
+</section>
+<aside id="chat" aria-labelledby="chat-title">
+  <div class="chat-heading"><h2 id="chat-title">Group chat</h2><a class="mobile-chat" href="#share-area">Back to share</a></div>
+  <p class="chat-scope">Everyone with this link can join.</p>
+  <div id="messages" role="log" aria-label="Chat messages" tabindex="0"></div>
+  <form id="chat-form" action="{{ url_for('share.send_message') }}" method="post">
+    <label for="chat-name">Your name</label>
+    <input id="chat-name" name="name" required maxlength="32" autocomplete="nickname">
+    <label for="chat-body">Message</label>
+    <textarea id="chat-body" name="body" required maxlength="2000" rows="2" placeholder="Write a message…"></textarea>
+    <div class="chat-footer"><small id="chat-status" role="status"></small><button class="primary">Send</button></div>
+  </form>
+</aside>
+</div>
+<script defer src="{{ url_for('share.static', filename='chat.js', v=3) }}"></script>
+{% endblock %}

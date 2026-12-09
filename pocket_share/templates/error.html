@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Share unavailable<span>.</span></h1><p class="intro">{{ message }}</p>
+<a href="{{ url_for('share.index') }}">Back to the share</a>
+{% endblock %}

@@ -1,0 +1,6 @@
+*
+!app.py
+!requirements.txt
+!pocket_share/
+!pocket_share/**
+**/__pycache__
