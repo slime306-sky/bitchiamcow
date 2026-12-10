@@ -1,14 +1,17 @@
 {% for item in items %}
-<article>
+<article data-id="{{ item.id }}" data-kind="{{ item.kind }}" data-name="{{ item.name }}" data-size="{{ item.size }}">
   <span class="item-icon" aria-hidden="true">{{ 'Aa' if item.kind == 'text' else '↓' }}</span>
   <div class="item-body"><h3>{{ item.name }}</h3>
     <div class="meta">{{ item.size | filesizeformat(true) }} · <time datetime="{{ item.created }}">{{ item.created[:10] }} {{ item.created[11:16] }} UTC</time></div>
-    {% if item.kind == 'text' %}<p class="preview">{{ item.preview }}</p>{% endif %}
+    {% if item.kind == 'text' %}
+      <p class="preview" data-url="{{ url_for('share.get_item', item_id=item.id) }}">{{ item.preview }}</p>
+      <button type="button" class="read-more" hidden>Read more</button>
+    {% endif %}
     {% set mime = item.name | preview_type if item.kind == 'file' else '' %}
     {% if mime %}
       {% set source = url_for('share.get_item', item_id=item.id, preview=1) %}
       {% if mime.startswith('image/') %}
-        <a class="photo-preview" href="{{ source }}" target="_blank" rel="noopener"><img class="media-preview" src="{{ source }}" loading="lazy" alt="{{ item.name }}"></a>
+        <a class="photo-preview" href="{{ source }}" data-lightbox="image" data-name="{{ item.name }}" data-download="{{ url_for('share.get_item', item_id=item.id) }}" target="_blank" rel="noopener"><img class="media-preview" src="{{ source }}" loading="lazy" alt="{{ item.name }}"></a>
       {% elif mime.startswith('video/') %}
         <video class="media-preview" src="{{ source }}" controls playsinline preload="none" aria-label="{{ item.name }}"></video>
       {% elif mime.startswith('audio/') %}
@@ -17,8 +20,9 @@
     {% endif %}
     <div class="actions">
       {% if mime %}<a href="{{ url_for('share.get_item', item_id=item.id, preview=1) }}" target="_blank" rel="noopener">Open preview</a>{% endif %}
+      {% if mime and mime.startswith('image/') %}<button type="button" class="copy-image" data-url="{{ url_for('share.get_item', item_id=item.id, preview=1) }}" hidden>Copy image</button>{% endif %}
       <a href="{{ url_for('share.get_item', item_id=item.id) }}">{{ 'Open text' if item.kind == 'text' else 'Download' }}</a>
-      {% if item.kind == 'text' %}<button class="copy" data-url="{{ url_for('share.get_item', item_id=item.id) }}" hidden>Copy text</button>{% endif %}
+      {% if item.kind == 'text' %}<button type="button" class="copy" data-url="{{ url_for('share.get_item', item_id=item.id) }}" hidden>Copy text</button>{% endif %}
       {% if owner == item.owner %}<form class="remove" method="post" action="{{ url_for('share.remove', item_id=item.id) }}"><button>Remove</button></form>{% endif %}
     </div>
   </div>

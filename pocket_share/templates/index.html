@@ -48,7 +48,9 @@
 </div>
 <section class="items-content" aria-labelledby="items-title">
 <div class="section-title"><h2 id="items-title">Shared items</h2><a class="subtle" href="{{ url_for('share.index') }}">↻ Refresh</a></div>
+<input id="items-filter" class="items-filter" type="search" placeholder="Filter shared items…" aria-label="Filter shared items">
 <span class="sr" role="status" id="status"></span>
+<div id="toast" class="toast" hidden></div>
 <div id="shared-items" data-url="{{ url_for('share.index', items=1, before=request.args.get('before', type=int)) }}" data-version="{{ version }}">
   {% include "items.html" %}
 </div>
@@ -65,6 +67,20 @@
     <div class="chat-footer"><small id="chat-status" role="status"></small><button class="primary">Send</button></div>
   </form>
 </aside>
+</div>
+<div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-label="Image preview">
+  <div class="lightbox-card">
+    <div class="lightbox-bar">
+      <strong id="lightbox-title"></strong>
+      <div class="lightbox-actions">
+        <button type="button" id="lightbox-copy" hidden>Copy image</button>
+        <a id="lightbox-download" href="#">Download</a>
+        <a id="lightbox-open" href="#" target="_blank" rel="noopener">Open tab</a>
+        <button type="button" id="lightbox-close">Close</button>
+      </div>
+    </div>
+    <img id="lightbox-img" src="" alt="">
+  </div>
 </div>
 <script defer src="{{ url_for('share.static', filename='chat.js', v=3) }}"></script>
 <script defer src="{{ url_for('share.static', filename='screen.js', v=1) }}"></script>
