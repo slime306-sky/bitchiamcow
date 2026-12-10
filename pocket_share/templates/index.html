@@ -5,6 +5,11 @@
 <div class="share-content" id="share-area">
 <h1>Share between devices<span>.</span></h1>
 <p class="intro">Drop a file or leave a note. Open this link on another device to pick it up.</p>
+<div id="screen-banner" class="screen-banner" hidden>
+  <span class="screen-dot" aria-hidden="true"></span>
+  <span id="screen-banner-text"></span>
+  <button type="button" id="screen-banner-watch">Watch</button>
+</div>
 <section class="composer" aria-label="Add to the share">
   <details open id="files"><summary>File</summary>
     <form method="post" enctype="multipart/form-data" action="{{ url_for('share.add') }}">
@@ -23,6 +28,21 @@
       <textarea name="note" required placeholder="Paste a link or write a note…" aria-label="Text to share"></textarea>
       <button class="primary">Share text <span aria-hidden="true">↑</span></button>
     </form>
+  </details>
+  <details id="screen" data-base="{{ url_for('share.screen_status') | replace('/status', '') }}"><summary>Screen</summary>
+    <div class="screen-panel">
+      <div class="screen-stage" id="screen-stage" hidden>
+        <video id="screen-video" autoplay playsinline muted></video>
+      </div>
+      <p id="screen-status" role="status">Share your screen live with everyone on this link.</p>
+      <div class="screen-controls">
+        <button type="button" class="primary" id="screen-share-btn">Share screen</button>
+        <button type="button" class="primary" id="screen-watch-btn" hidden>Watch screen</button>
+        <button type="button" class="secondary" id="screen-fullscreen-btn" hidden>Fullscreen</button>
+        <button type="button" class="danger" id="screen-stop-btn" hidden>Stop</button>
+      </div>
+      <small class="screen-hint">Share a tab, window, or your entire screen. Requires HTTPS or localhost.</small>
+    </div>
   </details>
 </section>
 </div>
@@ -47,4 +67,5 @@
 </aside>
 </div>
 <script defer src="{{ url_for('share.static', filename='chat.js', v=3) }}"></script>
+<script defer src="{{ url_for('share.static', filename='screen.js', v=1) }}"></script>
 {% endblock %}

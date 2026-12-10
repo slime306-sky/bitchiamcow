@@ -25,6 +25,14 @@ def initialize():
         db.execute("""CREATE TABLE IF NOT EXISTS messages (
             id INTEGER PRIMARY KEY AUTOINCREMENT, request_id TEXT NOT NULL UNIQUE,
             name TEXT NOT NULL, body TEXT NOT NULL, created TEXT NOT NULL)""")
+        db.execute("""CREATE TABLE IF NOT EXISTS screen_sessions (
+            id TEXT PRIMARY KEY, peer_id TEXT NOT NULL, name TEXT NOT NULL,
+            owner TEXT NOT NULL, started_at REAL NOT NULL, updated_at REAL NOT NULL)""")
+        db.execute("""CREATE TABLE IF NOT EXISTS screen_signals (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT NOT NULL,
+            from_peer TEXT NOT NULL, to_peer TEXT NOT NULL, kind TEXT NOT NULL,
+            payload TEXT NOT NULL, created_at REAL NOT NULL)""")
+        db.execute("CREATE INDEX IF NOT EXISTS idx_screen_signals_target ON screen_signals (session_id, to_peer, id)")
         db.execute("BEGIN IMMEDIATE")
         if "owner" not in {row["name"] for row in db.execute("PRAGMA table_info(messages)")}:
             db.execute("ALTER TABLE messages ADD COLUMN owner TEXT")

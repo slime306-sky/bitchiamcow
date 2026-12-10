@@ -84,3 +84,17 @@ audio.media-preview{width:100%}
   .mobile-chat{display:inline-block;margin-left:auto;font-size:14px;letter-spacing:normal}
   #messages{height:clamp(180px,40dvh,430px)}
 }
+.screen-banner{display:flex;align-items:center;gap:10px;margin:0 0 16px;padding:11px 14px;border:1px solid #9dc29d;border-radius:12px;background:#edf5ea;font-size:14px}
+.screen-banner[hidden]{display:none}
+.screen-dot{width:9px;height:9px;border-radius:50%;background:#2f8548;flex:none;box-shadow:0 0 0 3px #cde6cc}
+#screen-banner-text{flex:1;min-width:0;overflow-wrap:anywhere}
+#screen-banner-watch,.screen-controls .secondary,.screen-controls .danger{border-radius:8px;padding:7px 14px;font-weight:600;border:1px solid var(--border);background:#fff;color:var(--green)}
+.screen-controls .danger{border-color:#c9aaa2;color:#763d32}
+.screen-panel{display:flex;flex-direction:column;gap:12px}
+.screen-stage{border-radius:10px;overflow:hidden;background:#161a16;border:1px solid var(--border)}
+.screen-stage[hidden]{display:none}
+#screen-video{display:block;width:100%;max-height:320px;background:#161a16}
+#screen-status{color:#475349;font-size:14px;line-height:1.45}
+.screen-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.screen-controls .primary{margin:0}
+.screen-hint{color:#5c685e;font-size:13px}

@@ -1,6 +1,6 @@
 from flask import Flask
 
-from . import chat, items
+from . import chat, items, screen
 from .database import DEFAULT_DATABASE, initialize
 from .http import MAX_FILE, check_origin, error, headers
 from .routes import share
