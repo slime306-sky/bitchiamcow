@@ -34,10 +34,15 @@ def headers(response):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "same-origin"
     response.headers.setdefault("Cache-Control", "no-store")
-    response.headers.setdefault("Content-Security-Policy", "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
+    response.headers.setdefault(
+        "Content-Security-Policy",
+        "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+    )
     return response
 
 
 def error(exc):
     message = "Choose a file up to 128 MiB." if exc.code == 413 else exc.description
+    if "application/json" in request.headers.get("Accept", "") or request.is_json:
+        return {"error": message}, exc.code
     return render_template("error.html", message=message), exc.code

@@ -3,7 +3,7 @@ from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
-from flask import Response, abort, make_response, redirect, render_template, request, url_for
+from flask import Response, abort, make_response, redirect, render_template, request, send_from_directory, url_for
 from werkzeug.utils import send_file
 
 from .database import connect
@@ -30,32 +30,94 @@ def preview_type(name):
     return PREVIEW_TYPES.get(Path(name).suffix.lower(), "")
 
 
-@share.get("/")
-def index():
-    before = request.args.get("before", type=int)
-    if before is None or not 0 < before < 2**63:
-        before = 2**63 - 1
-    user = current_user()
+DIST_DIR = Path(__file__).parent / "static" / "dist"
+
+
+def _query_state(before: int, user: str):
     with closing(connect()) as db:
         grp = active_group(db, user)
         grps = user_groups(db, user)
         if grp:
             rows = db.execute(
-                """SELECT id,kind,name,substr(note,1,320) AS preview,size,created,owner
+                """SELECT id,kind,name,substr(note,1,320) AS preview,size,created,owner,owner_user
                    FROM items WHERE id < ? AND group_id = ? ORDER BY id DESC LIMIT 21""",
                 (before, grp["id"]),
             ).fetchall()
         else:
             rows = db.execute(
-                """SELECT id,kind,name,substr(note,1,320) AS preview,size,created,owner
+                """SELECT id,kind,name,substr(note,1,320) AS preview,size,created,owner,owner_user
                    FROM items WHERE id < ? AND group_id IS NULL AND owner_user = ? ORDER BY id DESC LIMIT 21""",
                 (before, user),
             ).fetchall()
+    return grp, grps, rows
+
+
+@share.get("/api/state")
+def api_state():
+    before = request.args.get("before", type=int)
+    if before is None or not 0 < before < 2**63:
+        before = 2**63 - 1
+    user = current_user()
+    grp, grps, rows = _query_state(before, user)
+    owner = fingerprint(request.cookies.get("share_device", ""))
+    gid_tag = grp["id"] if grp else "personal"
+    version = fingerprint(
+        f"{user}:{gid_tag}:{len(grps)}:" + ",".join(f"{row['id']}-{int(row['owner'] == owner or row['owner_user'] == user)}" for row in rows)
+    )
+    if request.if_none_match.contains(version):
+        response = make_response("", 304)
+    else:
+        page_rows = rows[:20]
+        older = len(rows) > 20
+        items_payload = [
+            {
+                "id": row["id"],
+                "kind": row["kind"],
+                "name": row["name"],
+                "preview": row["preview"],
+                "size": row["size"],
+                "created": row["created"],
+                "mine": bool(row["owner"] == owner or row["owner_user"] == user),
+                "preview_type": preview_type(row["name"]) if row["kind"] == "file" else "",
+            }
+            for row in page_rows
+        ]
+        response = make_response(
+            {
+                "current_user": user,
+                "groups": grps,
+                "active_group": grp,
+                "items": items_payload,
+                "older": older,
+                "next_before": page_rows[-1]["id"] if older and page_rows else None,
+                "version": version,
+            }
+        )
+    response.set_etag(version)
+    response.vary.add("Cookie")
+    if not request.cookies.get("share_device"):
+        remember_device(response, secrets.token_urlsafe(32))
+    return response
+
+
+@share.get("/")
+def index():
+    fragment = request.args.get("items") == "1"
+    if not fragment and (DIST_DIR / "index.html").is_file():
+        response = make_response(send_from_directory(DIST_DIR, "index.html"))
+        if not request.cookies.get("share_device"):
+            remember_device(response, secrets.token_urlsafe(32))
+        return response
+
+    before = request.args.get("before", type=int)
+    if before is None or not 0 < before < 2**63:
+        before = 2**63 - 1
+    user = current_user()
+    grp, grps, rows = _query_state(before, user)
 
     owner = fingerprint(request.cookies.get("share_device", ""))
     gid_tag = grp["id"] if grp else "personal"
     version = fingerprint(f"{user}:{gid_tag}:" + ",".join(f"{row['id']}-{int(row['owner'] == owner)}" for row in rows))
-    fragment = request.args.get("items") == "1"
     if fragment and request.if_none_match.contains(version):
         response = make_response("", 304)
     else:
@@ -117,7 +179,10 @@ def add():
             with db.blobopen("items", "content", item, readonly=False) as blob:
                 while chunk := upload.stream.read(CHUNK):
                     blob.write(chunk)
-    response = redirect(url_for("share.index", shared=item), code=303)
+    if "application/json" in request.headers.get("Accept", ""):
+        response = make_response({"ok": True, "id": item}, 201)
+    else:
+        response = redirect(url_for("share.index", shared=item), code=303)
     return remember_device(response, token)
 
 
@@ -170,4 +235,6 @@ def remove(item_id):
         if item["owner"] != owner and item["owner_user"] != user:
             abort(403)
         db.execute("DELETE FROM items WHERE id=?", (item_id,))
+    if "application/json" in request.headers.get("Accept", ""):
+        return {"ok": True}, 200
     return redirect(url_for("share.index"), code=303)

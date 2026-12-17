@@ -1,6 +1,7 @@
-*
-!app.py
-!requirements.txt
-!pocket_share/
-!pocket_share/**
-**/__pycache__
+.git
+.venv
+__pycache__
+data
+frontend/node_modules
+*.sqlite3*
+*.pyc
