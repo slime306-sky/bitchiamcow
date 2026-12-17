@@ -10,6 +10,45 @@
   <span id="screen-banner-text"></span>
   <button type="button" id="screen-banner-watch">Watch</button>
 </div>
+<section class="group-card" id="group-card" data-base="{{ url_for('share.index') }}" data-gid="{{ active_group.id if active_group else '' }}">
+  <div class="group-row">
+    <span class="group-user">@<strong>{{ current_user }}</strong></span>
+    <select class="group-select" id="group-select" aria-label="Select space or group">
+      <option value="" {% if not active_group %}selected{% endif %}>Personal (Only me)</option>
+      {% for g in groups %}
+        <option value="{{ g.id }}" {% if active_group and active_group.id == g.id %}selected{% endif %}>Group: {{ g.name }}</option>
+      {% endfor %}
+    </select>
+    <button type="button" class="group-btn accent" id="new-group-btn">+ New group</button>
+    <button type="button" class="group-btn" id="ptt-btn" title="Hold T key or this button to talk live">Hold [T] to talk</button>
+    <span class="group-meta" id="ptt-status">online: 1</span>
+    {% if active_group %}
+      <button type="button" class="group-btn" id="invite-link-btn" data-code="{{ active_group.invite_code }}">Copy invite link</button>
+      <button type="button" class="group-btn" id="add-friend-btn" data-gid="{{ active_group.id }}">+ Add friend</button>
+      <button type="button" class="group-btn" id="clear-group-btn" data-gid="{{ active_group.id }}">Clear group</button>
+      {% if active_group.role == 'owner' %}
+        <button type="button" class="group-btn danger" id="delete-group-btn" data-gid="{{ active_group.id }}">Delete group</button>
+      {% endif %}
+    {% endif %}
+    <a class="group-portal" href="/portal">Portal</a>
+  </div>
+  {% if active_group and active_group.members %}
+    <div class="group-members-row">
+      <span class="group-members">members ({{ active_group.members | length }}):</span>
+      {% for m in active_group.members %}
+        <span class="group-member-pill">@{{ m }}</span>
+      {% endfor %}
+    </div>
+  {% endif %}
+  <div class="group-drawer" id="group-drawer" hidden>
+    <form class="group-drawer-form" id="group-drawer-form">
+      <input type="text" id="group-drawer-input" required maxlength="48" />
+      <button type="submit" class="group-btn accent" id="group-drawer-submit">Save</button>
+      <button type="button" class="group-btn" id="group-drawer-cancel">Cancel</button>
+    </form>
+    <div class="group-drawer-msg" id="group-drawer-msg" hidden></div>
+  </div>
+</section>
 <section class="composer" aria-label="Add to the share">
   <details open id="files"><summary>File</summary>
     <form method="post" enctype="multipart/form-data" action="{{ url_for('share.add') }}">
@@ -60,8 +99,7 @@
   <p class="chat-scope">Everyone with this link can join.</p>
   <div id="messages" role="log" aria-label="Chat messages" tabindex="0"></div>
   <form id="chat-form" action="{{ url_for('share.send_message') }}" method="post">
-    <label for="chat-name">Your name</label>
-    <input id="chat-name" name="name" required maxlength="32" autocomplete="nickname">
+    <input type="hidden" id="chat-name" name="name" value="{{ current_user }}">
     <label for="chat-body">Message</label>
     <textarea id="chat-body" name="body" required maxlength="2000" rows="2" placeholder="Write a message…"></textarea>
     <div class="chat-footer"><small id="chat-status" role="status"></small><button class="primary">Send</button></div>
@@ -84,4 +122,5 @@
 </div>
 <script defer src="{{ url_for('share.static', filename='chat.js', v=3) }}"></script>
 <script defer src="{{ url_for('share.static', filename='screen.js', v=1) }}"></script>
+<script defer src="{{ url_for('share.static', filename='groups.js', v=1) }}"></script>
 {% endblock %}

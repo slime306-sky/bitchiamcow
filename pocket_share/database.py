@@ -33,7 +33,24 @@ def initialize():
             from_peer TEXT NOT NULL, to_peer TEXT NOT NULL, kind TEXT NOT NULL,
             payload TEXT NOT NULL, created_at REAL NOT NULL)""")
         db.execute("CREATE INDEX IF NOT EXISTS idx_screen_signals_target ON screen_signals (session_id, to_peer, id)")
+        db.execute("""CREATE TABLE IF NOT EXISTS groups (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            invite_code TEXT UNIQUE NOT NULL,
+            created_by TEXT NOT NULL,
+            created_at TEXT NOT NULL)""")
+        db.execute("""CREATE TABLE IF NOT EXISTS group_members (
+            group_id INTEGER NOT NULL,
+            username TEXT NOT NULL,
+            role TEXT NOT NULL DEFAULT 'member',
+            PRIMARY KEY (group_id, username))""")
         db.execute("BEGIN IMMEDIATE")
+        for tbl in ("items", "messages"):
+            cols = {row["name"] for row in db.execute(f"PRAGMA table_info({tbl})")}
+            if "group_id" not in cols:
+                db.execute(f"ALTER TABLE {tbl} ADD COLUMN group_id INTEGER")
+            if "owner_user" not in cols:
+                db.execute(f"ALTER TABLE {tbl} ADD COLUMN owner_user TEXT")
         if "owner" not in {row["name"] for row in db.execute("PRAGMA table_info(messages)")}:
             db.execute("ALTER TABLE messages ADD COLUMN owner TEXT")
         db.commit()

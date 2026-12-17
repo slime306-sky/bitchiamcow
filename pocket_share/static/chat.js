@@ -5,7 +5,7 @@ const nameInput = chatForm.elements.name;
 const messageInput = chatForm.elements.body;
 let nickname = "";
 try { nickname = localStorage.getItem("share-chat-name") || ""; } catch {}
-nameInput.value = nickname || "Guest " + crypto.randomUUID().slice(0, 4);
+// name locked to authenticated user
 
 function messageNode(message) {
   const line = document.createElement("div");
