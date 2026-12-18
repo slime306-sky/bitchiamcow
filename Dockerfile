@@ -16,4 +16,4 @@ COPY pocket_share pocket_share
 COPY --from=frontend-builder /pocket_share/static/dist pocket_share/static/dist
 ENV PYTHONDONTWRITEBYTECODE=1 SHARE_DATA=/data
 USER share
-CMD ["gunicorn","--bind","0.0.0.0:8000","--worker-class","gthread","--threads","4","--timeout","180","app:app"]
+CMD ["gunicorn","--bind","0.0.0.0:8000","--worker-class","gthread","--threads","64","--timeout","180","--no-control-socket","app:app"]
